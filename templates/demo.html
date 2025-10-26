@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening Agent - Live Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .demo-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #059669;
+        }
+        
+        .btn-secondary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .demo-status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .status-message {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .current-file {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #fef3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #78350f;
+        }
+        
+        .goal-status {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .resume-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .resume-card.accepted {
+            border-left-color: #10b981;
+        }
+        
+        .resume-card.rejected {
+            border-left-color: #ef4444;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .resume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .resume-filename {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .resume-score {
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .score-accepted {
+            color: #10b981;
+        }
+        
+        .score-rejected {
+            color: #ef4444;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .goal-achieved-banner {
+            background: #10b981;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .processing-animation {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>🤖 AI Resume Screening Agent</h1>
+                <p class="subtitle">Autonomous AI Demo - Watch the agent work in real-time!</p>
+            </div>
+            <div class="demo-controls">
+                <button id="startBtn" class="btn btn-primary" onclick="startDemo()">▶️ Start Demo</button>
+                <button id="pauseBtn" class="btn btn-secondary" onclick="pauseDemo()" disabled>⏸ Pause</button>
+                <button id="resetBtn" class="btn btn-danger" onclick="resetDemo()">🔄 Reset</button>
+            </div>
+        </div>
+        
+        <div id="demoStatus" class="demo-status" style="display: none;">
+            <div class="status-message">
+                <span class="processing-animation"></span>
+                <span id="statusText">Processing resumes...</span>
+            </div>
+            <div id="currentFile" class="current-file" style="display: none;"></div>
+        </div>
+        
+        <div id="goalBanner" class="goal-achieved-banner" style="display: none;">
+            🎉 GOAL ACHIEVED! Found 3 Qualified Candidates! 🎉
+        </div>
+        
+        <div class="goal-status">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%">
+                    <span id="progressText">0 / 3</span>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="qualifiedCount">0</div>
+                    <div class="stat-label">Qualified Candidates</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalProcessed">0</div>
+                    <div class="stat-label">Total Processed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="acceptanceRate">0%</div>
+                    <div class="stat-label">Acceptance Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2 class="section-title">📊 Processing Results</h2>
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <div class="empty-icon">🎬</div>
+                    <p>Click "Start Demo" to begin the automated resume screening!</p>
+                    <p style="margin-top: 10px; color: #666;">The agent will process 5 sample resumes automatically.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let eventSource = null;
+        let state = {};
+        let results = [];
+        let isRunning = false;
+        
+        function connectSSE() {
+            eventSource = new EventSource('/api/events');
+            
+            eventSource.addEventListener('state', (e) => {
+                state = JSON.parse(e.data);
+                updateDashboard();
+            });
+            
+            eventSource.addEventListener('results', (e) => {
+                results = JSON.parse(e.data);
+                renderResults();
+            });
+            
+            eventSource.addEventListener('demo_started', (e) => {
+                const data = JSON.parse(e.data);
+                showStatus('Demo started! Processing ' + data.total_resumes + ' resumes...');
+            });
+            
+            eventSource.addEventListener('processing_started', (e) => {
+                const data = JSON.parse(e.data);
+                showStatus('Processing: ' + data.filename);
+                document.getElementById('currentFile').textContent = '📄 ' + data.filename;
+                document.getElementById('currentFile').style.display = 'inline-block';
+            });
+            
+            eventSource.addEventListener('processing_complete', (e) => {
+                const data = JSON.parse(e.data);
+                // Refresh data
+                fetchState();
+                fetchResults();
+            });
+            
+            eventSource.addEventListener('goal_achieved', (e) => {
+                document.getElementById('goalBanner').style.display = 'block';
+                showStatus('🎉 Goal Achieved!');
+                isRunning = false;
+                updateButtons();
+            });
+            
+            eventSource.addEventListener('demo_complete', (e) => {
+                isRunning = false;
+                document.getElementById('demoStatus').style.display = 'none';
+                updateButtons();
+            });
+            
+            eventSource.addEventListener('reset', (e) => {
+                location.reload();
+            });
+        }
+        
+        async function startDemo() {
+            const response = await fetch('/api/demo/start', { method: 'POST' });
+            isRunning = true;
+            updateButtons();
+            document.getElementById('demoStatus').style.display = 'block';
+            showStatus('Starting demo...');
+        }
+        
+        async function pauseDemo() {
+            const response = await fetch('/api/demo/pause', { method: 'POST' });
+            document.getElementById('pauseBtn').textContent = '▶️ Resume';
+            document.getElementById('pauseBtn').onclick = resumeDemo;
+        }
+        
+        async function resumeDemo() {
+            const response = await fetch('/api/demo/resume', { method: 'POST' });
+            document.getElementById('pauseBtn').textContent = '⏸ Pause';
+            document.getElementById('pauseBtn').onclick = pauseDemo;
+        }
+        
+        async function resetDemo() {
+            if (!confirm('Reset the demo? All progress will be lost.')) return;
+            await fetch('/api/demo/reset', { method: 'POST' });
+        }
+        
+        function updateButtons() {
+            document.getElementById('startBtn').disabled = isRunning;
+            document.getElementById('pauseBtn').disabled = !isRunning;
+        }
+        
+        function showStatus(message) {
+            document.getElementById('statusText').textContent = message;
+        }
+        
+        async function fetchState() {
+            const response = await fetch('/api/state');
+            state = await response.json();
+            updateDashboard();
+        }
+        
+        async function fetchResults() {
+            const response = await fetch('/api/results');
+            results = await response.json();
+            renderResults();
+        }
+        
+        function updateDashboard() {
+            document.getElementById('qualifiedCount').textContent = state.qualified_candidates || 0;
+            document.getElementById('totalProcessed').textContent = state.total_processed || 0;
+            
+            const progress = state.goal_count ? (state.qualified_candidates / state.goal_count) * 100 : 0;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `${state.qualified_candidates || 0} / ${state.goal_count || 3}`;
+            
+            const acceptanceRate = state.total_processed ? 
+                Math.round((state.qualified_candidates / state.total_processed) * 100) : 0;
+            document.getElementById('acceptanceRate').textContent = acceptanceRate + '%';
+            
+            if (state.goal_achieved) {
+                document.getElementById('goalBanner').style.display = 'block';
+            }
+        }
+        
+        function renderResults() {
+            const container = document.getElementById('resultsContainer');
+            
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎬</div>
+                        <p>Click "Start Demo" to begin the automated resume screening!</p>
+                        <p style="margin-top: 10px; color: #666;">The agent will process 5 sample resumes automatically.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = results.slice().reverse().map(result => {
+                const isAccepted = result.overall_score >= (state.min_score || 75);
+                const statusClass = isAccepted ? 'accepted' : 'rejected';
+                const scoreClass = isAccepted ? 'score-accepted' : 'score-rejected';
+                const decision = isAccepted ? '✅ ACCEPTED' : '❌ REJECTED';
+                
+                const categoryScores = result.category_scores || {};
+                
+                return `
+                    <div class="resume-card ${statusClass}">
+                        <div class="resume-header">
+                            <div class="resume-filename">${result.filename}</div>
+                            <div class="resume-score ${scoreClass}">${result.overall_score}/100</div>
+                        </div>
+                        <div style="margin-bottom: 10px; font-weight: 600; color: ${isAccepted ? '#10b981' : '#ef4444'}">
+                            ${decision}
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <div style="font-weight: 600; margin-bottom: 8px;">Category Scores:</div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 14px; color: #666;">
+                                <div>🔧 Skills: ${categoryScores.technical_skills || 0}/40</div>
+                                <div>💼 Experience: ${categoryScores.work_experience || 0}/30</div>
+                                <div>🎓 Education: ${categoryScores.education || 0}/15</div>
+                                <div>📈 Progression: ${categoryScores.career_progression || 0}/15</div>
+                            </div>
+                        </div>
+                        ${result.summary ? `
+                            <div style="margin-top: 10px; padding: 10px; background: #fef3c7; border-radius: 8px; font-size: 14px; color: #78350f;">
+                                💡 ${result.summary}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Initialize
+        connectSSE();
+    </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .goal-status {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .goal-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .goal-achieved {
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .resume-card {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .resume-card.accepted {
+            border-left-color: #10b981;
+        }
+        
+        .resume-card.rejected {
+            border-left-color: #ef4444;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .resume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .resume-filename {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .resume-score {
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .score-accepted {
+            color: #10b981;
+        }
+        
+        .score-rejected {
+            color: #ef4444;
+        }
+        
+        .resume-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .resume-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .summary-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .summary-text {
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .strengths-weaknesses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .list-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .list-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .list-title.strengths {
+            color: #10b981;
+        }
+        
+        .list-title.weaknesses {
+            color: #ef4444;
+        }
+        
+        .list-item {
+            padding: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .agent-thinking {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .thinking-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 5px;
+        }
+        
+        .thinking-text {
+            color: #78350f;
+            font-style: italic;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .reset-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+        
+        .processing-indicator {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .processing-indicator.active {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Resume Screening Agent</h1>
+            <p class="subtitle">Autonomous agent monitoring resumes in real-time</p>
+        </div>
+        
+        <div class="goal-status">
+            <div class="goal-header">
+                <div class="goal-text">
+                    Goal: Find <span id="goal-count">3</span> Qualified Candidates (Score ≥ <span id="min-score">75</span>)
+                </div>
+                <button class="reset-btn" onclick="resetAgent()">Reset Agent</button>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%">
+                    <span id="progress-text">0 / 3</span>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="qualified-count">0</div>
+                    <div class="stat-label">Qualified Candidates</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-processed">0</div>
+                    <div class="stat-label">Total Processed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="acceptance-rate">0%</div>
+                    <div class="stat-label">Acceptance Rate</div>
+                </div>
+            </div>
+            
+            <div class="processing-indicator" id="processing-indicator">
+                <div class="spinner"></div>
+                <span>Agent is processing a new resume...</span>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2 class="section-title">📊 Processed Resumes</h2>
+            <div id="results-container">
+                <div class="empty-state">
+                    <div class="empty-icon">📁</div>
+                    <p>No resumes processed yet.</p>
+                    <p style="margin-top: 10px; color: #666;">Drop PDF files into the <code>./resumes/</code> folder to begin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let eventSource = null;
+        let state = {};
+        let results = [];
+        
+        function connectSSE() {
+            eventSource = new EventSource('/api/events');
+            
+            eventSource.addEventListener('state', (e) => {
+                state = JSON.parse(e.data);
+                updateDashboard();
+            });
+            
+            eventSource.addEventListener('results', (e) => {
+                results = JSON.parse(e.data);
+                renderResults();
+            });
+            
+            eventSource.addEventListener('resume_processed', (e) => {
+                const data = JSON.parse(e.data);
+                
+                // Show processing indicator briefly
+                document.getElementById('processing-indicator').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('processing-indicator').classList.remove('active');
+                }, 2000);
+                
+                // Refresh data
+                fetchState();
+                fetchResults();
+            });
+            
+            eventSource.addEventListener('reset', (e) => {
+                location.reload();
+            });
+            
+            eventSource.onerror = () => {
+                console.log('SSE connection lost, reconnecting...');
+                eventSource.close();
+                setTimeout(connectSSE, 3000);
+            };
+        }
+        
+        async function fetchState() {
+            const response = await fetch('/api/state');
+            state = await response.json();
+            updateDashboard();
+        }
+        
+        async function fetchResults() {
+            const response = await fetch('/api/results');
+            results = await response.json();
+            renderResults();
+        }
+        
+        function updateDashboard() {
+            document.getElementById('goal-count').textContent = state.goal_count || 3;
+            document.getElementById('min-score').textContent = state.min_score || 75;
+            document.getElementById('qualified-count').textContent = state.qualified_candidates || 0;
+            document.getElementById('total-processed').textContent = state.total_processed || 0;
+            
+            const progress = state.goal_count ? (state.qualified_candidates / state.goal_count) * 100 : 0;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = 
+                `${state.qualified_candidates || 0} / ${state.goal_count || 3}`;
+            
+            const acceptanceRate = state.total_processed ? 
+                Math.round((state.qualified_candidates / state.total_processed) * 100) : 0;
+            document.getElementById('acceptance-rate').textContent = acceptanceRate + '%';
+        }
+        
+        function renderResults() {
+            const container = document.getElementById('results-container');
+            
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📁</div>
+                        <p>No resumes processed yet.</p>
+                        <p style="margin-top: 10px; color: #666;">Drop PDF files into the <code>./resumes/</code> folder to begin.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = results.reverse().map(result => {
+                const isAccepted = result.overall_score >= (state.min_score || 75);
+                const statusClass = isAccepted ? 'accepted' : 'rejected';
+                const scoreClass = isAccepted ? 'score-accepted' : 'score-rejected';
+                
+                const categoryScores = result.category_scores || {};
+                
+                return `
+                    <div class="resume-card ${statusClass}">
+                        <div class="resume-header">
+                            <div class="resume-filename">${result.filename}</div>
+                            <div class="resume-score ${scoreClass}">${result.overall_score}/100</div>
+                        </div>
+                        
+                        <div class="resume-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Technical Skills</div>
+                                <div class="detail-value">${categoryScores.technical_skills || 0}/40</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Experience</div>
+                                <div class="detail-value">${categoryScores.work_experience || 0}/30</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Education</div>
+                                <div class="detail-value">${categoryScores.education || 0}/15</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Career Progress</div>
+                                <div class="detail-value">${categoryScores.career_progression || 0}/15</div>
+                            </div>
+                        </div>
+                        
+                        ${result.summary ? `
+                            <div class="resume-summary">
+                                <div class="summary-title">Summary</div>
+                                <div class="summary-text">${result.summary}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${result.strengths || result.weaknesses ? `
+                            <div class="strengths-weaknesses">
+                                ${result.strengths ? `
+                                    <div class="list-section">
+                                        <div class="list-title strengths">✓ Strengths</div>
+                                        ${result.strengths.map(s => `<div class="list-item">• ${s}</div>`).join('')}
+                                    </div>
+                                ` : ''}
+                                ${result.weaknesses ? `
+                                    <div class="list-section">
+                                        <div class="list-title weaknesses">⚠ Weaknesses</div>
+                                        ${result.weaknesses.map(w => `<div class="list-item">• ${w}</div>`).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                        
+                        ${result.agent_decision ? `
+                            <div class="agent-thinking">
+                                <div class="thinking-title">🧠 Agent's Reasoning</div>
+                                <div class="thinking-text">${result.agent_decision.reasoning}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        async function resetAgent() {
+            if (!confirm('Are you sure you want to reset the agent? All progress will be lost.')) {
+                return;
+            }
+            
+            await fetch('/api/reset', { method: 'POST' });
+        }
+        
+        // Initialize
+        connectSSE();
+    </script>
+</body>
+</html>

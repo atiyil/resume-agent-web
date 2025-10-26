@@ -1,0 +1,28 @@
+Senior Backend Engineer
+
+We are looking for an experienced Backend Engineer to join our team.
+
+Required Skills:
+- 5+ years of professional software development experience
+- Strong proficiency in Python or Go
+- Experience with distributed systems and microservices
+- Database design and optimization (PostgreSQL, Redis)
+- Cloud platforms (AWS, GCP, or Azure)
+- Docker and Kubernetes
+- RESTful API design
+
+Nice to Have:
+- Message queues (Kafka, RabbitMQ)
+- CI/CD pipelines
+- System monitoring and observability
+- Leadership or mentoring experience
+
+Responsibilities:
+- Design and build scalable backend services
+- Optimize database performance
+- Collaborate with cross-functional teams
+- Mentor junior developers
+- Participate in code reviews and architectural decisions
+
+Education:
+- Bachelor's degree in Computer Science or related field (or equivalent experience)
